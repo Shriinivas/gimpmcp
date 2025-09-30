@@ -111,68 +111,39 @@ def format_response(result: Dict[str, Any]) -> str:
 @mcp.tool()
 def execute_gimp_code(ctx: Context, code: str) -> str:
     """
-    Execute arbitrary Python code in GIMP with access to the GIMP API.
+    Execute arbitrary Python code in GIMP with access to the GIMP 3 API.
 
-    This tool allows you to run any Python code within the GIMP environment.
+    WORKING EXAMPLE - Create 1920x1080 image with blue rectangle (USE THIS PATTERN):
 
-    This tool allows you to run any Python code within the GIMP environment,
-    giving you full access to the GIMP 3 Python API via GObject Introspection.
-
-    ⚠️ CRITICAL - GIMP 3 API (NOT GIMP 2 Python-fu):
-    - Colors: Use Gegl.Color.new("blue") NOT Gimp.RGB()
-    - PDB calls: Use pdb.lookup_procedure() with config.set_property()
-    - ALWAYS call Gimp.displays_flush() after changes
-
-    Available variables:
-    - Gimp, GimpUi, Gegl, GObject, Gio, GLib (gi.repository modules)
-    - image: Active GIMP image (if open)
-    - drawables: Selected drawables
-    - pdb: Procedural database (Gimp.get_pdb())
-
-    Complete example - New image with colored rectangle:
-    ```python
-    # Create 1920x1080 image with white background
     img = Gimp.Image.new(1920, 1080, Gimp.ImageBaseType.RGB)
-    bg = Gimp.Layer.new(img, "BG", 1920, 1080, Gimp.ImageType.RGB_IMAGE, 100.0, Gimp.LayerMode.NORMAL)
-    img.insert_layer(bg, None, 0)
-
-    proc = pdb.lookup_procedure("gimp-drawable-fill")
-    cfg = proc.create_config()
-    cfg.set_property("drawable", bg)
-    cfg.set_property("fill-type", Gimp.FillType.WHITE)
-    proc.run(cfg)
-
-    # Add centered blue rectangle (960x540)
-    rect = Gimp.Layer.new(img, "Rect", 960, 540, Gimp.ImageType.RGBA_IMAGE, 100.0, Gimp.LayerMode.NORMAL)
-    img.insert_layer(rect, None, 0)
-    rect.set_offsets(480, 270)
-
+    layer = Gimp.Layer.new(img, "Layer", 1920, 1080, Gimp.ImageType.RGBA_IMAGE, 100.0, Gimp.LayerMode.NORMAL)
+    img.insert_layer(layer, None, 0)
     Gimp.context_set_foreground(Gegl.Color.new("blue"))
     proc = pdb.lookup_procedure("gimp-drawable-fill")
     cfg = proc.create_config()
-    cfg.set_property("drawable", rect)
+    cfg.set_property("drawable", layer)
     cfg.set_property("fill-type", Gimp.FillType.FOREGROUND)
     proc.run(cfg)
-
     Gimp.Display.new(img)
     Gimp.displays_flush()
-    ```
 
-    Common patterns:
-    - Colors: Gegl.Color.new("red|blue|green|white|black") or Gegl.Color.new("rgb(0.0,0.0,1.0)")
-    - Fill types: Gimp.FillType.WHITE|BLACK|FOREGROUND|TRANSPARENT
-    - Layer types: Gimp.ImageType.RGB_IMAGE|RGBA_IMAGE
-    - Selections: image.select_rectangle(Gimp.ChannelOps.REPLACE, x, y, w, h)
+    CRITICAL RULES (GIMP 3, NOT GIMP 2):
 
-    IMPORTANT NOTES:
-    - The code executes in GIMP's Python environment with GIMP 3 API
-    - GIMP MCP D-Bus service must be running: Filters > Development > MCP D-Bus - Start
-    - Use print() statements for debugging - output will appear in GIMP console
-    - Use Gimp.get_pdb() to access the procedural database for advanced operations
-    - The execution is synchronous and will wait for GIMP to respond via D-Bus
+    ✅ Colors: Gegl.Color.new("blue") or Gegl.Color.new("rgb(1.0,0.0,0.0)")
+    ❌ NEVER: Gimp.RGB() - Does NOT exist in GIMP 3
 
-    For GIMP 3 API documentation, refer to:
-    https://developer.gimp.org/api/3.0/libgimp/
+    ✅ Context: Gimp.context_set_foreground(Gegl.Color.new("red"))
+    ❌ NEVER: pdb "gimp-context-set-foreground" - property names are wrong
+
+    ✅ PDB: proc = pdb.lookup_procedure("name"); cfg = proc.create_config(); proc.run(cfg)
+    ❌ NEVER: pdb.run_procedure() or pdb.gimp_* shortcuts - GIMP 2 only
+
+    ✅ Direct methods: layer.set_offsets(x, y) - prefer over PDB when available
+    ✅ ALWAYS: Gimp.displays_flush() after changes
+
+    Available: Gimp, GimpUi, Gegl, GObject, Gio, GLib, image, drawables, pdb
+    D-Bus required: Filters > Development > MCP D-Bus - Start
+    Docs: https://developer.gimp.org/api/3.0/libgimp/
 
     Parameter:
         code (str): Python code to execute in GIMP

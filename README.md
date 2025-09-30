@@ -60,7 +60,7 @@ Edit your Claude configuration file (`~/.claude.json`):
 ```json
 {
   "mcpServers": {
-    "gimpmcp": {
+    "gimp-mcp": {
       "type": "stdio",
       "command": "/path/to/gimpmcp/gimpmcp/run_gimp_mcp.sh",
       "args": [],
@@ -77,7 +77,7 @@ Update Claude desktop app settings:
 ```json
 {
   "mcpServers": {
-    "gimpmcp": {
+    "gimp-mcp": {
       "command": "/path/to/gimpmcp/gimpmcp/run_gimp_mcp.sh"
     }
   }
@@ -91,7 +91,7 @@ For Gemini, edit settings file (`~/.gemini/settings.json`):
 ```json
 {
   "mcpServers": {
-    "gimpmcp": {
+    "gimp-mcp": {
       "command": "/path/to/gimpmcp/gimpmcp/run_gimp_mcp.sh"
     }
   }
