@@ -1,5 +1,7 @@
 # GIMP MCP Server 🎨
 
+> **⚠️ Work in Progress**: This project is functional but still under active development. While the core features are working, thorough testing and additional functionality are being added. Expect changes and improvements in upcoming releases.
+
 A Model Context Protocol (MCP) server that enables live control of GIMP through natural language instructions. This allows AI assistants like Claude to directly manipulate images in real-time.
 
 ## ✨ Features
