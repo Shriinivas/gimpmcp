@@ -28,7 +28,8 @@ A Model Context Protocol (MCP) server that enables live control of GIMP through 
    ```bash
    cd ~/.config/GIMP/3.0/plug-ins/
    unzip ~/Downloads/gimpmcp-plugin.zip
-   chmod +x gimpmcp_dbus/gimpmcp_dbus.py
+   chmod +x gimpmcp/gimpmcp.py
+   chmod +x gimpmcp/gimpmcp/run_gimp_mcp.sh
    ```
 
 ### 2. Start GIMP and Enable D-Bus Service
@@ -151,10 +152,10 @@ The GIMP MCP follows a clean architecture pattern:
 AI Client → MCP Server → CLI Client → D-Bus → GIMP Plugin → Live Document
 ```
 
-- **`gimp_mcp_server.py`**: MCP server with tool definitions and docstrings for AI
-- **`gimpmcp_client.py`**: Client that handles all command logic (used by both server and manual testing)
-- **`gimpmcp_dbus.py`**: GIMP 3 plugin that exposes D-Bus interface
-- **`run_gimp_mcp.sh`**: Wrapper script for automatic venv setup
+- **`gimpmcp.py`**: GIMP 3 plugin that exposes D-Bus interface
+- **`gimpmcp/gimp_mcp_server.py`**: MCP server with tool definitions and docstrings for AI
+- **`gimpmcp/gimpmcp_client.py`**: Client that handles all command logic (used by both server and manual testing)
+- **`gimpmcp/run_gimp_mcp.sh`**: Wrapper script for automatic venv setup
 
 **Key Design**: No code duplication! The server simply wraps client functions with MCP tool decorators. The same code runs for both AI assistant usage and manual CLI testing.
 
@@ -300,8 +301,8 @@ The `run_gimp_mcp.sh` script automatically sets required environment variables:
 - `DBUS_SESSION_BUS_ADDRESS`
 
 ### Plugin not appearing in menu
-- Check that folder name and file name match: `gimpmcp_dbus/gimpmcp_dbus.py`
-- Make sure the file is executable: `chmod +x gimpmcp_dbus.py`
+- Check that folder name and file name match: `gimpmcp/gimpmcp.py`
+- Make sure the file is executable: `chmod +x gimpmcp/gimpmcp.py`
 - Restart GIMP
 
 ## 📖 GIMP 3 API Resources

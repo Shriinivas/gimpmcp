@@ -17,18 +17,17 @@ jobs:
       - name: Create Plugin Zip
         run: |
           # Create a temporary directory for the package
-          mkdir -p package
+          mkdir -p package/gimpmcp
 
           # Copy the GIMP plugin file
-          mkdir -p package/gimpmcp_dbus
-          cp gimpmcp_dbus.py package/gimpmcp_dbus/
+          cp gimpmcp.py package/gimpmcp/
 
           # Copy the entire gimpmcp subfolder maintaining structure
-          cp -r gimpmcp package/
+          cp -r gimpmcp package/gimpmcp/
 
-          # Create the zip file
+          # Create the zip file (everything goes into gimpmcp folder)
           cd package
-          zip -r ../gimpmcp-plugin.zip .
+          zip -r ../gimpmcp-plugin.zip gimpmcp
           cd ..
 
       - name: Create Release
@@ -48,7 +47,8 @@ jobs:
             # Download and extract gimpmcp-plugin.zip
             cd ~/.config/GIMP/3.0/plug-ins/
             unzip ~/Downloads/gimpmcp-plugin.zip
-            chmod +x gimpmcp_dbus/gimpmcp_dbus.py
+            chmod +x gimpmcp/gimpmcp.py
+            chmod +x gimpmcp/gimpmcp/run_gimp_mcp.sh
             ```
 
             #### 2. Start GIMP and Enable D-Bus Service
