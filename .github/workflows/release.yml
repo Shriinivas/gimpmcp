@@ -1,0 +1,89 @@
+name: Create Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Create Plugin Zip
+        run: |
+          # Create a temporary directory for the package
+          mkdir -p package
+
+          # Copy the GIMP plugin file
+          mkdir -p package/gimpmcp_dbus
+          cp gimpmcp_dbus.py package/gimpmcp_dbus/
+
+          # Copy the entire gimpmcp subfolder maintaining structure
+          cp -r gimpmcp package/
+
+          # Create the zip file
+          cd package
+          zip -r ../gimpmcp-plugin.zip .
+          cd ..
+
+      - name: Create Release
+        id: create_release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: GIMP MCP ${{ github.ref_name }}
+          body: |
+            ## GIMP MCP Server - ${{ github.ref_name }}
+
+            A Model Context Protocol (MCP) server that enables live control of GIMP through natural language instructions.
+
+            ### 📦 Installation
+
+            #### 1. Install GIMP Plugin
+            ```bash
+            # Download and extract gimpmcp-plugin.zip
+            cd ~/.config/GIMP/3.0/plug-ins/
+            unzip ~/Downloads/gimpmcp-plugin.zip
+            chmod +x gimpmcp_dbus/gimpmcp_dbus.py
+            ```
+
+            #### 2. Start GIMP and Enable D-Bus Service
+            - Launch GIMP
+            - Go to: **Filters > Development > MCP D-Bus - Start**
+
+            #### 3. Configure Your AI Assistant
+            Add to your AI tool configuration (e.g., `~/.claude.json`):
+            ```json
+            {
+              "mcpServers": {
+                "gimpmcp": {
+                  "command": "/path/to/gimpmcp/gimpmcp/run_gimp_mcp.sh"
+                }
+              }
+            }
+            ```
+
+            ### ✨ Features
+            - 🎯 Live Instance Control
+            - ⚡ D-Bus Integration
+            - 🐍 Python Code Execution
+            - 📊 Document Info
+            - 📸 Screenshot Support
+
+            ### 📚 Documentation
+            See [README.md](https://github.com/Shriinivas/gimpmcp) for full documentation.
+
+            ### 🖥️ Requirements
+            - Linux (D-Bus required)
+            - GIMP 3.x
+            - Python 3
+          draft: false
+          prerelease: false
+          files: |
+            gimpmcp-plugin.zip
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
