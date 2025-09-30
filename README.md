@@ -101,7 +101,7 @@ For Gemini, edit settings file (`~/.gemini/settings.json`):
 For Codex, edit configuration (`~/.codex/config.toml`):
 
 ```toml
-[mcpServers.gimpmcp]
+[mcp_servers.gimp-mcp]
 command = "/path/to/gimpmcp/gimpmcp/run_gimp_mcp.sh"
 ```
 
